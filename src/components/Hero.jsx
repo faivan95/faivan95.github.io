@@ -94,7 +94,6 @@ export default function Hero() {
         <motion.figure className="figure" {...rise(4)}>
           <div className="figure__frame">
             <img src={personal.avatar} alt={personal.name} width="600" height="600" />
-            <span className="figure__tag">{t.hero.fig}</span>
           </div>
           <figcaption>
             <span>{t.hero.fig} — {t.hero.figCaption}</span>

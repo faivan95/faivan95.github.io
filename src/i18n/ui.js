@@ -32,7 +32,7 @@ export const ui = {
       email: 'Write me',
       printCv: 'Save PDF',
       fig: 'Fig. 1',
-      figCaption: 'the author, near Munich',
+      figCaption: 'the author, still human-in-the-loop',
     },
     stack: {
       label: 'Toolkit',
@@ -128,7 +128,7 @@ export const ui = {
       email: 'Schreib mir',
       printCv: 'PDF drucken',
       fig: 'Abb. 1',
-      figCaption: 'der Autor, bei München',
+      figCaption: 'der Autor, weiterhin Human-in-the-Loop',
     },
     stack: {
       label: 'Werkzeuge',

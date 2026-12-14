@@ -632,18 +632,6 @@ button {
   transform: scale(1.03);
 }
 
-.figure__tag {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--f-mono);
-  font-size: 11px;
-  padding: 5px 9px;
-  border-radius: 999px;
-}
-
 .figure figcaption {
   display: flex;
   justify-content: space-between;
