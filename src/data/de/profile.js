@@ -1,4 +1,4 @@
-import { personal as personalEn, languages as languagesEn } from '../personal.js';
+import { personal as personalEn, languages as languagesEn, highlights as highlightsEn } from '../personal.js';
 import { skillCategories as skillCategoriesEn } from '../skills.js';
 
 // German overrides. Contact details, links, etc. are inherited from the English file.
@@ -18,11 +18,28 @@ export const personal = {
   },
 };
 
+const highlightLabels = [
+  'ML- & NLP-Fächer, M.Sc. Informatik an der TUM',
+  'Antwortrelevanz durch den RAG-Pipeline-Microservice',
+  'manuelle Fehler dank automatisierter Python- & SQL-ETL',
+  'Nutzerbindung beim LLM-Toolkit der Masterarbeit',
+];
+export const highlights = highlightsEn.map((h, i) => ({
+  ...h,
+  value: h.value.replace('%', ' %'), // German spacing: 25 %
+  label: highlightLabels[i] ?? h.label,
+}));
+
+const languageNotes = {
+  English: 'fließend — gesamtes Studium auf Englisch',
+  German: 'auf dem Weg zu B2',
+};
 const languageNames = { English: 'Englisch', German: 'Deutsch', Bengali: 'Bengalisch' };
 export const languages = languagesEn.map((l) => ({
   ...l,
   name: languageNames[l.name] ?? l.name,
   level: l.level === 'Native' ? 'Muttersprache' : l.level,
+  note: languageNotes[l.name] ?? l.note,
 }));
 
 const categoryTitles = {

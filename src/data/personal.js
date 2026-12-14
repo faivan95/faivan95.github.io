@@ -22,8 +22,16 @@ export const personal = {
   },
 };
 
+// Big numbers in the hero strip — every figure is taken from the CV.
+export const highlights = [
+  { value: 'Top 25%', label: 'ML & NLP coursework, M.Sc. Informatics at TUM' },
+  { value: '+12%', label: 'answer relevance from the RAG-Pipeline microservice' },
+  { value: '−30%', label: 'manual errors with automated Python & SQL ETL' },
+  { value: '80%', label: 'user retention for the Master’s thesis LLM toolkit' },
+];
+
 export const languages = [
-  { name: 'English', level: 'C1/C2', percent: 95 },
-  { name: 'German', level: 'B1', percent: 60 },
+  { name: 'English', level: 'C1/C2', percent: 95, note: 'fluent — all university education in English' },
+  { name: 'German', level: 'B1', percent: 60, note: 'actively progressing toward B2' },
   { name: 'Bengali', level: 'Native', percent: 100 },
 ];

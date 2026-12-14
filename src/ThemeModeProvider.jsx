@@ -1,9 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { CssBaseline, ThemeProvider } from '@mui/material';
-import { createAppTheme } from './theme.js';
 
 const STORAGE_KEY = 'theme-mode';
-const THEME_COLORS = { dark: '#0a0e17', light: '#f4f7fb' };
+const THEME_COLORS = { dark: '#0f0f0d', light: '#f2eee3' };
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
 const ThemeModeContext = createContext(null);
@@ -55,15 +53,11 @@ export function ThemeModeProvider({ children }) {
     });
   }, []);
 
-  const theme = useMemo(() => createAppTheme(mode), [mode]);
   const value = useMemo(() => ({ mode, toggle }), [mode, toggle]);
 
   return (
     <ThemeModeContext.Provider value={value}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        {children}
-      </ThemeProvider>
+      {children}
     </ThemeModeContext.Provider>
   );
 }

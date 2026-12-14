@@ -1,305 +1,157 @@
 import { useEffect, useState } from 'react';
-import {
-    AppBar,
-    Box,
-    Button,
-    Drawer,
-    IconButton,
-    List,
-    ListItemButton,
-    ListItemText,
-    Stack,
-    Toolbar,
-    Typography,
-    useMediaQuery,
-} from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import CloseIcon from '@mui/icons-material/Close';
-import { useTheme } from '@mui/material/styles';
-import { motion } from 'framer-motion';
-import LanguageSwitcher from './LanguageSwitcher.jsx';
-import ThemeToggle from './ThemeToggle.jsx';
-import { useI18n } from '../i18n/I18nProvider.jsx';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FiMoon, FiSun } from 'react-icons/fi';
+import Logo from './Logo.jsx';
+import { SECTIONS } from './sections.js';
+import { LANGUAGES, useI18n } from '../i18n/I18nProvider.jsx';
+import { useThemeMode } from '../ThemeModeProvider.jsx';
 
-export const NAV_HEIGHT = { xs: 56, sm: 64, md: 72 };
+function useActiveSection() {
+  const [active, setActive] = useState(SECTIONS[0]);
+  const [scrolled, setScrolled] = useState(false);
 
-// Labels are looked up per language via t.nav.sections[id].
-const sections = [
-    { id: 'home', code: '00' },
-    { id: 'experience', code: '01' },
-    { id: 'education', code: '02' },
-    { id: 'projects', code: '03' },
-    { id: 'activities', code: '04' },
-];
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      const probe = window.scrollY + window.innerHeight * 0.35;
+      let current = SECTIONS[0];
+      for (const id of SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= probe) current = id;
+      }
+      // The last section can be too short to ever reach the probe line.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        current = SECTIONS[SECTIONS.length - 1];
+      }
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
-// Single source of truth for how tall the nav is at the current viewport.
-// Used both by scroll-spy and the smooth-scroll offset.
-export const getNavHeight = () => {
-    if (typeof window === 'undefined') return 72;
-    const w = window.innerWidth;
-    if (w >= 900) return 72;
-    if (w >= 600) return 64;
-    return 56;
-};
+  return { active, scrolled };
+}
+
+function Controls() {
+  const { lang, setLang, t } = useI18n();
+  const { mode, toggle } = useThemeMode();
+  const themeLabel = mode === 'dark' ? t.nav.switchToLight : t.nav.switchToDark;
+  return (
+    <>
+      <div className="seg" role="group" aria-label={t.nav.language}>
+        {LANGUAGES.map((l) => (
+          <button
+            key={l.code}
+            type="button"
+            lang={l.code}
+            aria-pressed={l.code === lang}
+            aria-label={l.label}
+            onClick={() => setLang(l.code)}
+          >
+            {l.short}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="icon-btn" onClick={toggle} aria-label={themeLabel} title={themeLabel}>
+        {mode === 'dark' ? <FiSun size={17} /> : <FiMoon size={17} />}
+      </button>
+    </>
+  );
+}
 
 export default function Navigation() {
-    const { t, content } = useI18n();
-    const logo = content.personal.shortName.toLowerCase();
-    const [active, setActive] = useState('home');
-    const [drawerOpen, setDrawerOpen] = useState(false);
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('md')); // < 900px
+  const { t } = useI18n();
+  const { active, scrolled } = useActiveSection();
+  const [open, setOpen] = useState(false);
 
-    useEffect(() => {
-        const handleScroll = () => {
-            const navHeight = getNavHeight();
-            const scrollY = window.scrollY + navHeight + 80;
-            let current = 'home';
-            sections.forEach((s) => {
-                const el = document.getElementById(s.id);
-                if (el && el.offsetTop <= scrollY) current = s.id;
-            });
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
-            const atBottom =
-                window.innerHeight + window.scrollY >=
-                document.documentElement.scrollHeight - 4;
-            if (atBottom) current = sections[sections.length - 1].id;
+  return (
+    <>
+      <header className={`nav${scrolled ? ' nav--scrolled' : ''}`}>
+        <nav className="nav__bar" aria-label="Main">
+          <a href="#about" aria-label={t.nav.home}>
+            <Logo />
+          </a>
 
-            setActive(current);
-        };
+          <div className="nav__links">
+            {SECTIONS.map((id) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className={`nav__link${active === id ? ' is-active' : ''}`}
+                aria-current={active === id ? 'true' : undefined}
+              >
+                {t.nav.sections[id]}
+              </a>
+            ))}
+          </div>
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll();
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    const scrollTo = (id) => {
-        const el = document.getElementById(id);
-        if (el) {
-            const navHeight = getNavHeight();
-            const top = el.getBoundingClientRect().top + window.scrollY - navHeight - 16;
-            window.scrollTo({ top, behavior: 'smooth' });
-        }
-        setDrawerOpen(false);
-    };
-
-    return (
-        <>
-            <AppBar
-                position="fixed"
-                elevation={0}
-                sx={{
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    width: '100%',
-                    bgcolor: 'rgba(var(--bg-rgb), 0.78)',
-                    color: 'text.primary',
-                    backdropFilter: 'blur(16px)',
-                    WebkitBackdropFilter: 'blur(16px)',
-                    borderBottom: '1px solid',
-                    borderColor: 'divider',
-                    zIndex: (t) => t.zIndex.appBar,
-                    // Respect notch / status bar on iOS
-                    pt: 'env(safe-area-inset-top)',
-                }}
+          <div className="nav__tools">
+            <Controls />
+            <button
+              type="button"
+              className="nav__menu-btn"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls="site-menu"
             >
-                <Toolbar
-                    sx={{
-                        maxWidth: 1400,
-                        mx: 'auto',
-                        width: '100%',
-                        px: { xs: 1.5, sm: 2, md: 4 },
-                        minHeight: { xs: 56, sm: 64, md: 72 },
-                    }}
+              {t.nav.menu}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="site-menu"
+            className="overlay"
+            role="dialog"
+            aria-modal="true"
+            initial={{ clipPath: 'circle(0% at 100% 0%)' }}
+            animate={{ clipPath: 'circle(150% at 100% 0%)' }}
+            exit={{ clipPath: 'circle(0% at 100% 0%)' }}
+            transition={{ duration: 0.55, ease: [0.65, 0, 0.35, 1] }}
+          >
+            <div className="overlay__top">
+              <Logo />
+              <button type="button" className="overlay__close" onClick={() => setOpen(false)}>
+                {t.nav.close}
+              </button>
+            </div>
+            <ul className="overlay__list">
+              {SECTIONS.map((id, i) => (
+                <motion.li
+                  key={id}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.18 + i * 0.05 }}
                 >
-                    <Stack
-                        component={motion.div}
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                        direction="row"
-                        alignItems="center"
-                        spacing={1}
-                        sx={{ flexGrow: 1 }}
-                    >
-                        <Typography
-                            variant="h6"
-                            sx={{
-                                fontFamily: '"JetBrains Mono", monospace',
-                                fontWeight: 700,
-                                color: 'primary.main',
-                                fontSize: { xs: '0.95rem', sm: '1.05rem', md: '1.2rem' },
-                            }}
-                        >
-                            {'<'}{logo}{' />'}
-                        </Typography>
-                    </Stack>
-
-                    {/* Desktop nav (md+) */}
-                    {!isMobile && (
-                        <Stack direction="row" spacing={1} alignItems="center">
-                            {sections.map((s) => {
-                                const isActive = active === s.id;
-                                return (
-                                    <Button
-                                        key={s.id}
-                                        onClick={() => scrollTo(s.id)}
-                                        sx={{
-                                            minWidth: 'auto',
-                                            px: 1.8,
-                                            py: 0.8,
-                                            color: isActive ? 'primary.main' : 'text.primary',
-                                            position: 'relative',
-                                            fontSize: '0.92rem',
-                                            fontWeight: 500,
-                                            '&:hover': { color: 'primary.main', bgcolor: 'transparent' },
-                                        }}
-                                    >
-                                        <Typography
-                                            component="span"
-                                            sx={{
-                                                color: 'primary.main',
-                                                fontFamily: '"JetBrains Mono", monospace',
-                                                fontSize: '0.72rem',
-                                                mr: 0.8,
-                                                opacity: 0.7,
-                                            }}
-                                        >
-                                            {s.code}.
-                                        </Typography>
-                                        {t.nav.sections[s.id]}
-                                        {isActive && (
-                                            <motion.span
-                                                layoutId="nav-active"
-                                                style={{
-                                                    position: 'absolute',
-                                                    left: 8,
-                                                    right: 8,
-                                                    bottom: 2,
-                                                    height: 2,
-                                                    background: 'linear-gradient(90deg, var(--primary), var(--primary-light))',
-                                                    borderRadius: 2,
-                                                    boxShadow: '0 0 8px rgba(var(--accent-rgb),0.6)',
-                                                }}
-                                                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                                            />
-                                        )}
-                                    </Button>
-                                );
-                            })}
-
-                            <Stack direction="row" alignItems="center" spacing={1} sx={{ ml: 1 }}>
-                                <ThemeToggle />
-                                <LanguageSwitcher />
-                            </Stack>
-                        </Stack>
-                    )}
-
-                    {/* Mobile / tablet menu button */}
-                    {isMobile && (
-                        <Stack direction="row" alignItems="center" spacing={0.5}>
-                            <ThemeToggle />
-                            <LanguageSwitcher />
-                            <IconButton
-                                onClick={() => setDrawerOpen(true)}
-                                aria-label={t.nav.openMenu}
-                                sx={{ color: 'primary.main', width: 44, height: 44 }}
-                            >
-                                <MenuIcon />
-                            </IconButton>
-                        </Stack>
-                    )}
-                </Toolbar>
-            </AppBar>
-
-            {/* Mobile / tablet drawer */}
-            <Drawer
-                anchor="right"
-                open={drawerOpen}
-                onClose={() => setDrawerOpen(false)}
-                PaperProps={{
-                    sx: {
-                        width: { xs: '78vw', sm: 320 },
-                        maxWidth: 360,
-                        bgcolor: 'rgba(var(--bg-rgb), 0.96)',
-                        backdropFilter: 'blur(20px)',
-                        WebkitBackdropFilter: 'blur(20px)',
-                        borderLeft: '1px solid',
-                        borderColor: 'divider',
-                        pt: 'env(safe-area-inset-top)',
-                        pb: 'env(safe-area-inset-bottom)',
-                    },
-                }}
-            >
-                <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}
-                >
-                    <Typography
-                        sx={{
-                            fontFamily: '"JetBrains Mono", monospace',
-                            fontWeight: 700,
-                            color: 'primary.main',
-                        }}
-                    >
-                        {'<'}{logo}{' />'}
-                    </Typography>
-                    <IconButton
-                        onClick={() => setDrawerOpen(false)}
-                        aria-label={t.nav.closeMenu}
-                        sx={{ color: 'text.primary', width: 44, height: 44 }}
-                    >
-                        <CloseIcon />
-                    </IconButton>
-                </Stack>
-
-                <List sx={{ pt: 2 }}>
-                    {sections.map((s) => {
-                        const isActive = active === s.id;
-                        return (
-                            <ListItemButton
-                                key={s.id}
-                                onClick={() => scrollTo(s.id)}
-                                sx={{
-                                    py: 1.5,
-                                    px: 3,
-                                    borderLeft: '2px solid',
-                                    borderColor: isActive ? 'primary.main' : 'transparent',
-                                    bgcolor: isActive ? 'rgba(var(--accent-rgb), 0.06)' : 'transparent',
-                                    transition: 'all 0.2s ease',
-                                    '&:hover': { bgcolor: 'rgba(var(--accent-rgb), 0.08)' },
-                                }}
-                            >
-                                <Typography
-                                    component="span"
-                                    sx={{
-                                        color: 'primary.main',
-                                        fontFamily: '"JetBrains Mono", monospace',
-                                        fontSize: '0.72rem',
-                                        mr: 1.5,
-                                        opacity: 0.8,
-                                    }}
-                                >
-                                    {s.code}.
-                                </Typography>
-                                <ListItemText
-                                    primary={t.nav.sections[s.id]}
-                                    primaryTypographyProps={{
-                                        sx: {
-                                            color: isActive ? 'primary.main' : 'text.primary',
-                                            fontWeight: isActive ? 600 : 500,
-                                        },
-                                    }}
-                                />
-                            </ListItemButton>
-                        );
-                    })}
-
-                </List>
-            </Drawer>
-        </>
-    );
+                  <a
+                    href={`#${id}`}
+                    className={active === id ? 'is-active' : undefined}
+                    onClick={() => setOpen(false)}
+                  >
+                    <span>{String(i + 1).padStart(2, '0')}</span>
+                    {t.nav.sections[id]}
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
 }

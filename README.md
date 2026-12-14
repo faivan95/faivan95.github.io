@@ -1,8 +1,12 @@
 # Farhan Abid Ivan · Portfolio
 
 Personal portfolio for **Farhan Abid Ivan**, Applied AI & Software Engineer.
-Built with **React + Vite + Material UI + Framer Motion**, deployed to **GitHub Pages**.
-English at `/`, German at `/de`.
+Built with **React + Vite + Framer Motion** and plain CSS, deployed to **GitHub Pages**.
+English at `/`, German at `/de`, light and dark mode.
+
+Design: an editorial, research-paper look — warm paper background, Instrument Serif headlines,
+IBM Plex Mono labels, one signal-orange accent — with a bento grid for skills, an expandable
+project list and a citation card for the publication. Logo: **f(ai)** — **F**arhan **A**bid **I**van.
 
 ## Getting started
 
@@ -19,14 +23,15 @@ All copy lives in plain JS files, so you never need to touch the components:
 
 | File | What it controls |
 | --- | --- |
-| `src/data/personal.js` | Name, title, tagline, contact, About text, GitHub user, languages, "last updated" |
+| `src/data/personal.js` | Name, title, stack line, contact, About text, GitHub user, hero highlight numbers, languages, "last updated" |
 | `src/data/experience.js` | Work timeline cards |
 | `src/data/education.js` | Education cards |
 | `src/data/thesisProjects.js` | Master's thesis + selected project write-ups |
-| `src/data/activities.js` | Publications & certifications |
+| `src/data/publications.js` | Publications & certifications |
 | `src/data/skills.js` | Sidebar skills (0–5 dots) |
 | `src/data/de/*.js` | German translations of the files above (same order) |
 | `src/i18n/ui.js` | Section titles, nav labels and other UI text (EN + DE) |
+| `src/styles/global.css` | All styling — colors, fonts and spacing are CSS variables at the top |
 | `public/ivan.jpg` | Profile photo (square) |
 
 ## GitHub repo carousel

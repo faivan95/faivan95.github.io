@@ -1,186 +1,114 @@
 import { useEffect, useState } from 'react';
-import { Box, Button, Stack, Typography } from '@mui/material';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
-import LaunchIcon from '@mui/icons-material/Launch';
 import { motion } from 'framer-motion';
+import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi';
 import { useI18n } from '../i18n/I18nProvider.jsx';
-import { getNavHeight } from './Navigation.jsx';
 
-function useTypewriter(lines, speed = 55, pause = 1600) {
-    const [text, setText] = useState('');
-    const [lineIdx, setLineIdx] = useState(0);
-    const [deleting, setDeleting] = useState(false);
+const TIME_ZONE = 'Europe/Berlin';
 
-    useEffect(() => {
-        const current = lines[lineIdx];
-        let timeout;
-
-        if (!deleting && text === current) {
-            timeout = setTimeout(() => setDeleting(true), pause);
-        } else if (deleting && text === '') {
-            setDeleting(false);
-            setLineIdx((i) => (i + 1) % lines.length);
-        } else {
-            timeout = setTimeout(
-                () => {
-                    setText((t) =>
-                        deleting ? current.slice(0, t.length - 1) : current.slice(0, t.length + 1),
-                    );
-                },
-                deleting ? speed / 2 : speed,
-            );
-        }
-        return () => clearTimeout(timeout);
-    }, [text, deleting, lineIdx, lines, speed, pause]);
-
-    return text;
+function useClock(locale) {
+  const format = () =>
+    new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: TIME_ZONE,
+      timeZoneName: 'short',
+    }).format(new Date());
+  const [time, setTime] = useState(format);
+  useEffect(() => {
+    setTime(format());
+    const id = setInterval(() => setTime(format()), 15000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
+  return time;
 }
 
-const fadeIn = {
-    hidden: { opacity: 0, y: 24 },
-    visible: (i = 0) => ({
-        opacity: 1,
-        y: 0,
-        transition: { delay: 0.1 * i, duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-    }),
-};
+const rise = (i) => ({
+  initial: { opacity: 0, y: 40 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.9, delay: 0.1 + i * 0.12, ease: [0.22, 1, 0.36, 1] },
+});
 
 export default function Hero() {
-    const { t, content } = useI18n();
-    const { personal } = content;
-    const typed = useTypewriter(personal.tagline);
+  const { t, lang, content } = useI18n();
+  const { personal, highlights, experience } = content;
+  const time = useClock(lang === 'de' ? 'de-DE' : 'en-GB');
+  const current = experience[0];
 
-    const scrollTo = (id) => {
-        const el = document.getElementById(id);
-        if (el) {
-            const top = el.getBoundingClientRect().top + window.scrollY - getNavHeight() - 16;
-            window.scrollTo({ top, behavior: 'smooth' });
-        }
-    };
+  // Last word of the name is set in italic accent: "Farhan Abid / Ivan."
+  const words = personal.name.split(' ');
+  const last = words.pop();
 
-    return (
-        <Box
-            id="home"
-            component="section"
-            sx={{
-                position: 'relative',
-                py: { xs: 4, sm: 6, md: 10 },
-                scrollMarginTop: 96,
-            }}
-        >
-            <motion.div custom={0} initial="hidden" animate="visible" variants={fadeIn}>
-                <Typography
-                    sx={{
-                        fontFamily: '"JetBrains Mono", monospace',
-                        color: 'primary.main',
-                        fontSize: { xs: '0.85rem', md: '0.95rem' },
-                        mb: { xs: 1.5, md: 2 },
-                    }}
-                >
-                    $ whoami
-                </Typography>
-            </motion.div>
+  return (
+    <section id="about" className="hero wrap">
+      <motion.div className="hero__meta" {...rise(0)}>
+        <span>
+          <span className="dot" aria-hidden="true" />
+          {personal.location}
+        </span>
+        <span>
+          {t.hero.localTime} {time}
+        </span>
+        <span className="push">
+          {t.hero.portfolio} — {new Date().getFullYear()}
+        </span>
+      </motion.div>
 
-            <motion.div custom={1} initial="hidden" animate="visible" variants={fadeIn}>
-                <Typography
-                    variant="h1"
-                    sx={{
-                        fontSize: { xs: '2rem', sm: '2.9rem', md: '3.6rem', lg: '4.5rem' },
-                        lineHeight: 1.05,
-                        mb: 1.5,
-                        wordBreak: 'break-word',
-                    }}
-                >
-                    {t.hero.greeting}{' '}
-                    <Box component="span" className="gradient-text">
-                        {personal.shortName}.
-                    </Box>
-                </Typography>
-            </motion.div>
+      <motion.h1 className="hero__name" {...rise(1)}>
+        {words.join(' ')}
+        <br />
+        <em>{last}</em>.
+      </motion.h1>
 
-            <motion.div custom={2} initial="hidden" animate="visible" variants={fadeIn}>
-                <Typography
-                    variant="h3"
-                    sx={{
-                        color: 'text.secondary',
-                        fontSize: { xs: '1.15rem', sm: '1.5rem', md: '1.9rem', lg: '2.2rem' },
-                        mb: 3,
-                        fontWeight: 600,
-                        // Reserve enough vertical space for the typewriter to avoid layout jumps
-                        // when the longest line wraps on narrow screens.
-                        minHeight: { xs: '3em', sm: '1.4em' },
-                    }}
-                >
-                    {typed}
-                    <span className="cursor-blink" />
-                </Typography>
-            </motion.div>
+      <motion.div className="hero__role" {...rise(2)}>
+        <span className="hero__role-title">{personal.title}</span>
+        <span className="hero__stackline">{personal.tagline[1]}</span>
+      </motion.div>
 
-            <motion.div
-                custom={3}
-                initial="hidden"
-                animate="visible"
-                variants={fadeIn}
-                style={{ maxWidth: 620 }}
-            >
-                <Typography
-                    variant="body1"
-                    sx={{
-                        color: 'text.secondary',
-                        mb: 4,
-                        fontSize: { xs: '0.95rem', md: '1.05rem' },
-                    }}
-                >
-                    {personal.about}
-                </Typography>
-            </motion.div>
+      <div className="hero__grid">
+        <motion.div {...rise(3)}>
+          <p className="hero__about">{personal.about}</p>
 
-            <motion.div custom={4} initial="hidden" animate="visible" variants={fadeIn}>
-                <Stack
-                    direction={{ xs: 'column', sm: 'row' }}
-                    spacing={2}
-                    sx={{
-                        // Full-width CTAs on phones, auto width from sm up.
-                        '& .MuiButton-root': { width: { xs: '100%', sm: 'auto' } },
-                    }}
-                >
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        size="large"
-                        onClick={() => scrollTo('projects')}
-                        endIcon={<ArrowDownwardIcon />}
-                        sx={{
-                            boxShadow: '0 8px 32px rgba(var(--accent-rgb), 0.25)',
-                            '&:hover': {
-                                boxShadow: '0 12px 40px rgba(var(--accent-rgb), 0.4)',
-                                transform: 'translateY(-2px)',
-                            },
-                            transition: 'all 0.25s ease',
-                        }}
-                    >
-                        {t.hero.seeWork}
-                    </Button>
-                    <Button
-                        variant="outlined"
-                        color="primary"
-                        size="large"
-                        href={`mailto:${personal.email}`}
-                        endIcon={<LaunchIcon />}
-                        sx={{
-                            borderWidth: 1.5,
-                            '&:hover': {
-                                borderWidth: 1.5,
-                                bgcolor: 'rgba(var(--accent-rgb), 0.05)',
-                                transform: 'translateY(-2px)',
-                            },
-                            transition: 'all 0.25s ease',
-                        }}
-                    >
-                        {t.hero.getInTouch}
-                    </Button>
-                </Stack>
-            </motion.div>
-        </Box>
-    );
+          {current && (
+            <div className="hero__current">
+              <span className="pill">{t.hero.currently}</span>
+              <span>
+                <strong>{current.role}</strong> {t.hero.at} {current.company}
+              </span>
+            </div>
+          )}
+
+          <div className="hero__actions">
+            <a className="btn btn--solid" href="#projects">
+              {t.hero.seeWork} <FiArrowDown />
+            </a>
+            <a className="btn btn--ghost" href={`mailto:${personal.email}`}>
+              {t.hero.email} <FiArrowUpRight />
+            </a>
+          </div>
+        </motion.div>
+
+        <motion.figure className="figure" {...rise(4)}>
+          <div className="figure__frame">
+            <img src={personal.avatar} alt={personal.name} width="600" height="750" />
+            <span className="figure__tag">{t.hero.fig}</span>
+          </div>
+          <figcaption>
+            <span>{t.hero.fig} — {t.hero.figCaption}</span>
+          </figcaption>
+        </motion.figure>
+      </div>
+
+      <motion.dl className="highlights" {...rise(5)}>
+        {highlights.map((h) => (
+          <div className="highlight" key={h.label}>
+            <dt className="highlight__value">{h.value}</dt>
+            <dd className="highlight__label" style={{ margin: 0 }}>
+              {h.label}
+            </dd>
+          </div>
+        ))}
+      </motion.dl>
+    </section>
+  );
 }
