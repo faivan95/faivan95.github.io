@@ -28,13 +28,13 @@ All copy lives in plain JS files, so you never need to touch the components:
 | `src/data/education.js` | Education cards |
 | `src/data/thesisProjects.js` | Master's thesis + selected project write-ups |
 | `src/data/publications.js` | Publications & certifications |
-| `src/data/skills.js` | Sidebar skills (0–5 dots) |
+| `src/data/skills.js` | Bento skill categories (0–5 dots) |
 | `src/data/de/*.js` | German translations of the files above (same order) |
 | `src/i18n/ui.js` | Section titles, nav labels and other UI text (EN + DE) |
 | `src/styles/global.css` | All styling — colors, fonts and spacing are CSS variables at the top |
 | `public/ivan.jpg` | Profile photo (square) |
 
-## GitHub repo carousel
+## GitHub repository index
 
 `src/hooks/useGithubRepos.js` loads public repos of `personal.githubUser` from the GitHub API,
 sorted by most recently pushed, cached for 30 minutes, with a manual *Sync* button.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FiArrowUpRight, FiPlus } from 'react-icons/fi';
 import Reveal from './Reveal.jsx';
@@ -83,6 +83,22 @@ function Work({ p, index, open, onToggle, t }) {
 export default function Projects() {
   const { t, content } = useI18n();
   const [open, setOpen] = useState(0);
+  const [printing, setPrinting] = useState(() => window.matchMedia?.('print').matches ?? false);
+
+  useEffect(() => {
+    const onBefore = () => setPrinting(true);
+    const onAfter = () => setPrinting(false);
+    window.addEventListener('beforeprint', onBefore);
+    window.addEventListener('afterprint', onAfter);
+    const mql = window.matchMedia?.('print');
+    const onMedia = (e) => setPrinting(e.matches);
+    mql?.addEventListener('change', onMedia);
+    return () => {
+      window.removeEventListener('beforeprint', onBefore);
+      window.removeEventListener('afterprint', onAfter);
+      mql?.removeEventListener('change', onMedia);
+    };
+  }, []);
 
   return (
     <section id="projects" className="section wrap">
@@ -95,7 +111,7 @@ export default function Projects() {
               p={p}
               index={i}
               t={t}
-              open={open === i}
+              open={printing || open === i}
               onToggle={() => setOpen(open === i ? -1 : i)}
             />
           ))}

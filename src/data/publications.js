@@ -7,6 +7,10 @@ export const publications = [
     venue: 'Proceedings of the 1st Workshop on AI for Human-Game Interaction (AI4HGI @ ECAI 2025)',
     place: 'Bologna, Italy',
     date: 'October 2025',
+    links: [
+      { label: 'arXiv:2509.24730', url: 'https://arxiv.org/abs/2509.24730' },
+      { label: 'CEUR-WS Vol-4097', url: 'https://ceur-ws.org/Vol-4097/' },
+    ],
   },
 ];
 

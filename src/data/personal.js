@@ -9,7 +9,6 @@ export const personal = {
   ],
   location: 'Hallbergmoos, Germany',
   email: 'faivan95@outlook.com',
-  phone: '+49 176 65790333',
   github: 'https://github.com/faivan95',
   githubUser: 'faivan95',
   linkedin: 'https://www.linkedin.com/in/farhan-abid-ivan',

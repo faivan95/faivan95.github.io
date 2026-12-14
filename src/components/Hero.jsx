@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { FiArrowDown, FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowDown, FiArrowUpRight, FiPrinter } from 'react-icons/fi';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
 const TIME_ZONE = 'Europe/Berlin';
@@ -85,12 +85,15 @@ export default function Hero() {
             <a className="btn btn--ghost" href={`mailto:${personal.email}`}>
               {t.hero.email} <FiArrowUpRight />
             </a>
+            <button type="button" className="btn btn--ghost" onClick={() => window.print()}>
+              {t.hero.printCv} <FiPrinter />
+            </button>
           </div>
         </motion.div>
 
         <motion.figure className="figure" {...rise(4)}>
           <div className="figure__frame">
-            <img src={personal.avatar} alt={personal.name} width="600" height="750" />
+            <img src={personal.avatar} alt={personal.name} width="600" height="600" />
             <span className="figure__tag">{t.hero.fig}</span>
           </div>
           <figcaption>

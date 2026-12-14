@@ -1,4 +1,4 @@
-import { FiArrowUpRight, FiPhone } from 'react-icons/fi';
+import { FiArrowUpRight } from 'react-icons/fi';
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
 import Logo from './Logo.jsx';
 import Reveal from './Reveal.jsx';
@@ -31,9 +31,6 @@ export default function Contact() {
             </a>
             <a href={personal.linkedin} target="_blank" rel="noopener noreferrer">
               <FaLinkedinIn /> LinkedIn <FiArrowUpRight />
-            </a>
-            <a href={`tel:${personal.phone.replace(/\s/g, '')}`}>
-              <FiPhone /> {personal.phone}
             </a>
           </div>
         </Reveal>

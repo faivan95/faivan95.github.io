@@ -39,6 +39,9 @@ export function I18nProvider({ children }) {
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', ui[lang].meta.description);
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute('href', lang === 'de' ? 'https://faivan95.github.io/de/' : 'https://faivan95.github.io/');
   }, [lang]);
 
   const value = useMemo(

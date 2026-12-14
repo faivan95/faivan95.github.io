@@ -1,3 +1,4 @@
+import { FiArrowUpRight } from 'react-icons/fi';
 import Reveal from './Reveal.jsx';
 import SectionHead from './SectionHead.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
@@ -41,6 +42,15 @@ export default function Publications() {
             <div className="citation__venue">
               {p.venue} — {p.place}
             </div>
+            {p.links?.length > 0 && (
+              <div className="citation__links">
+                {p.links.map((l) => (
+                  <a key={l.url} className="citation__link" href={l.url} target="_blank" rel="noopener noreferrer">
+                    {l.label} <FiArrowUpRight />
+                  </a>
+                ))}
+              </div>
+            )}
           </Reveal>
         ))}
 

@@ -29,7 +29,7 @@ export const thesisProjects = [
       'Deterministic prompt sandboxing.',
       'Traced and evaluated with LangSmith.',
     ],
-    links: [{ label: 'GitHub Source', url: 'https://github.com/faivan95/FinTech-Agent-Engine' }],
+    links: [{ label: 'GitHub Source', url: 'https://github.com/faivan95/Fintech-Agent-Engine' }],
     tags: ['Python', 'LangGraph', 'LangChain', 'LangSmith', 'PostgreSQL', 'Docker', 'Streamlit'],
   },
   {
