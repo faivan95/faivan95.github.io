@@ -554,8 +554,8 @@ button {
 
 @media (min-width: 900px) {
   .hero__grid {
-    grid-template-columns: 1.35fr 1fr;
-    gap: 64px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 48px;
     align-items: start;
   }
 }
@@ -600,16 +600,22 @@ button {
 
 .figure {
   margin: 0;
-  justify-self: end;
+  justify-self: start;
   width: 100%;
-  max-width: 400px;
+  max-width: 270px;
+}
+
+@media (min-width: 900px) {
+  .figure {
+    justify-self: end;
+  }
 }
 
 .figure__frame {
   position: relative;
   border-radius: var(--radius);
   overflow: hidden;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   background: var(--paper-2);
 }
 

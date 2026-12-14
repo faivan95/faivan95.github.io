@@ -35,7 +35,7 @@ export default function Hero() {
   const time = useClock(lang === 'de' ? 'de-DE' : 'en-GB');
   const current = experience[0];
 
-  // Last word of the name is set in italic accent: "Farhan Abid / Ivan."
+  // Last word of the name is set in italic accent: "Farhan Abid / Ivan"
   const words = personal.name.split(' ');
   const last = words.pop();
 
@@ -57,7 +57,7 @@ export default function Hero() {
       <motion.h1 className="hero__name" {...rise(1)}>
         {words.join(' ')}
         <br />
-        <em>{last}</em>.
+        <em>{last}</em>
       </motion.h1>
 
       <motion.div className="hero__role" {...rise(2)}>
